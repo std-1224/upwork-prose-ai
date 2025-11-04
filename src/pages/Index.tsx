@@ -1,13 +1,14 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { CoverLetterEditor } from '@/components/CoverLetterEditor';
-import { generateCoverLetter } from '@/lib/coverLetterGenerator';
-import { FileText, Copy, CheckCircle } from 'lucide-react';
+import { generateCoverLetterWithAI } from '@/lib/openai';
+import { FileText, Copy, CheckCircle, Settings, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 const Index = () => {
   const [jobTitle, setJobTitle] = useState('');
@@ -16,22 +17,53 @@ const Index = () => {
   const [generatedLetter, setGeneratedLetter] = useState('');
   const [showEditor, setShowEditor] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [apiKey, setApiKey] = useState('');
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
 
-  const handleGenerate = () => {
+  useEffect(() => {
+    const savedKey = localStorage.getItem('openai_api_key');
+    if (savedKey) {
+      setApiKey(savedKey);
+    }
+  }, []);
+
+  const saveApiKey = (key: string) => {
+    localStorage.setItem('openai_api_key', key);
+    setApiKey(key);
+    setShowSettings(false);
+    toast.success('API key saved');
+  };
+
+  const handleGenerate = async () => {
     if (!jobTitle.trim() || !jobDescription.trim()) {
       toast.error('Please fill in at least the job title and description');
       return;
     }
 
-    const letter = generateCoverLetter({
-      jobTitle: jobTitle.trim(),
-      jobDescription: jobDescription.trim(),
-      questions: questions.trim(),
-    });
+    if (!apiKey.trim()) {
+      toast.error('Please add your OpenAI API key in settings');
+      setShowSettings(true);
+      return;
+    }
 
-    setGeneratedLetter(letter);
-    setShowEditor(true);
-    toast.success('Cover letter generated successfully');
+    setIsGenerating(true);
+    try {
+      const letter = await generateCoverLetterWithAI({
+        jobTitle: jobTitle.trim(),
+        jobDescription: jobDescription.trim(),
+        questions: questions.trim(),
+        apiKey: apiKey.trim(),
+      });
+
+      setGeneratedLetter(letter);
+      setShowEditor(true);
+      toast.success('Cover letter generated successfully');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to generate cover letter');
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   const handleCopy = () => {
@@ -54,14 +86,43 @@ const Index = () => {
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
       <div className="container max-w-6xl py-8 px-4">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-2 mb-4">
+          <div className="flex items-center justify-center gap-2 mb-4">
             <FileText className="h-10 w-10 text-primary" />
+            <Dialog open={showSettings} onOpenChange={setShowSettings}>
+              <DialogTrigger asChild>
+                <Button variant="ghost" size="icon" className="ml-auto">
+                  <Settings className="h-5 w-5" />
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>OpenAI API Key</DialogTitle>
+                  <DialogDescription>
+                    Your API key is stored locally in your browser only. Get your key from{' '}
+                    <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer" className="text-primary underline">
+                      OpenAI Platform
+                    </a>
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 pt-4">
+                  <Input
+                    type="password"
+                    placeholder="sk-..."
+                    value={apiKey}
+                    onChange={(e) => setApiKey(e.target.value)}
+                  />
+                  <Button onClick={() => saveApiKey(apiKey)} className="w-full">
+                    Save API Key
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
           </div>
           <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
             Upwork Cover Letter Generator
           </h1>
           <p className="text-muted-foreground text-lg">
-            Create professional, human-written cover letters in seconds
+            Create professional, human-written cover letters powered by AI
           </p>
         </div>
 
@@ -110,8 +171,16 @@ const Index = () => {
                 onClick={handleGenerate}
                 className="w-full h-12 text-lg font-semibold"
                 size="lg"
+                disabled={isGenerating}
               >
-                Generate Cover Letter
+                {isGenerating ? (
+                  <>
+                    <Loader2 className="h-5 w-5 mr-2 animate-spin" />
+                    Generating...
+                  </>
+                ) : (
+                  'Generate Cover Letter'
+                )}
               </Button>
             </CardContent>
           </Card>
