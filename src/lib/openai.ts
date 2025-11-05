@@ -48,6 +48,8 @@ Thanks"
 - Is confident but not arrogant
 - Shows genuine interest in the project
 - Keeps it concise (3-4 paragraphs)
+- Format the output as HTML with proper <p> tags for each paragraph
+- Each paragraph should be wrapped in <p></p> tags
 ${githubSection}
 
 Write the cover letter now:`;
