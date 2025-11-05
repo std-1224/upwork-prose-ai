@@ -3,6 +3,7 @@ interface GenerateCoverLetterParams {
   jobDescription: string;
   questions: string;
   apiKey: string;
+  refinementInstructions?: string;
 }
 
 export const generateCoverLetterWithAI = async ({
@@ -10,6 +11,7 @@ export const generateCoverLetterWithAI = async ({
   jobDescription,
   questions,
   apiKey,
+  refinementInstructions,
 }: GenerateCoverLetterParams): Promise<string> => {
   const hasGithubMention = 
     questions.toLowerCase().includes('github') || 
@@ -24,6 +26,10 @@ export const generateCoverLetterWithAI = async ({
     ? '\n\nNote: If any question asks for portfolio, GitHub, or links, provide this GitHub profile: https://github.com/std-1224'
     : '';
 
+  const refinementSection = refinementInstructions
+    ? `\n\nREFINEMENT INSTRUCTIONS (IMPORTANT - Apply these changes to the cover letter):\n${refinementInstructions}`
+    : '';
+
   const prompt = `You are a professional cover letter writer who specializes in writing human-sounding, modern, persuasive Upwork proposals.
 
 Job Title: ${jobTitle}
@@ -31,6 +37,7 @@ Job Title: ${jobTitle}
 Job Description:
 ${jobDescription}
 ${questionsSection}
+${refinementSection}
 
 Your job:
 - Generate a customized cover letter written in a very human tone (not robotic, not repetitive).

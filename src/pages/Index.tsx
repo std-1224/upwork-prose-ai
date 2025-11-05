@@ -20,6 +20,7 @@ const Index = () => {
   const [apiKey, setApiKey] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [refinementInstructions, setRefinementInstructions] = useState('');
 
   useEffect(() => {
     const savedKey = localStorage.getItem('openai_api_key');
@@ -35,7 +36,7 @@ const Index = () => {
     toast.success('API key saved');
   };
 
-  const handleGenerate = async () => {
+  const handleGenerate = async (isRefinement = false) => {
     if (!jobTitle.trim() || !jobDescription.trim()) {
       toast.error('Please fill in at least the job title and description');
       return;
@@ -54,10 +55,12 @@ const Index = () => {
         jobDescription: jobDescription.trim(),
         questions: questions.trim(),
         apiKey: apiKey.trim(),
+        refinementInstructions: isRefinement ? refinementInstructions.trim() : undefined,
       });
 
       setGeneratedLetter(letter);
       setShowEditor(true);
+      setRefinementInstructions('');
       toast.success('Cover letter generated successfully');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Failed to generate cover letter');
@@ -168,7 +171,7 @@ const Index = () => {
               </div>
 
               <Button
-                onClick={handleGenerate}
+                onClick={() => handleGenerate(false)}
                 className="w-full h-12 text-lg font-semibold"
                 size="lg"
                 disabled={isGenerating}
@@ -226,6 +229,34 @@ const Index = () => {
                   content={generatedLetter}
                   onContentChange={setGeneratedLetter}
                 />
+                
+                <div className="mt-6 space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="refinement">Want to refine it? Tell us what to change:</Label>
+                    <Textarea
+                      id="refinement"
+                      placeholder="e.g., Make it shorter, emphasize my Python skills, sound more enthusiastic..."
+                      value={refinementInstructions}
+                      onChange={(e) => setRefinementInstructions(e.target.value)}
+                      className="min-h-[80px]"
+                    />
+                  </div>
+                  <Button
+                    onClick={() => handleGenerate(true)}
+                    disabled={isGenerating || !refinementInstructions.trim()}
+                    variant="outline"
+                    className="w-full"
+                  >
+                    {isGenerating ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        Regenerating...
+                      </>
+                    ) : (
+                      'Regenerate with Changes'
+                    )}
+                  </Button>
+                </div>
               </CardContent>
             </Card>
 
