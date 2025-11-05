@@ -12,16 +12,16 @@ export const generateCoverLetterWithAI = async ({
   apiKey,
 }: GenerateCoverLetterParams): Promise<string> => {
   const hasGithubMention = 
-    jobDescription.toLowerCase().includes('github') || 
-    jobDescription.toLowerCase().includes('portfolio') ||
-    questions.toLowerCase().includes('github');
+    questions.toLowerCase().includes('github') || 
+    questions.toLowerCase().includes('portfolio') ||
+    questions.toLowerCase().includes('link');
 
   const questionsSection = questions.trim() 
     ? `\n\nClient Questions:\n${questions}`
     : '';
 
-  const githubSection = hasGithubMention 
-    ? '\n\nMake sure to mention the GitHub profile: https://github.com/std-1224'
+  const githubNote = hasGithubMention 
+    ? '\n\nNote: If any question asks for portfolio, GitHub, or links, provide this GitHub profile: https://github.com/std-1224'
     : '';
 
   const prompt = `You are a professional cover letter writer who specializes in writing human-sounding, modern, persuasive Upwork proposals.
@@ -52,7 +52,7 @@ Cover letter formatting requirements:
 
   Thanks
 
-${githubSection}
+${githubNote}
 
 Tone Style:
 - Human written style
