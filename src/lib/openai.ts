@@ -24,7 +24,7 @@ export const generateCoverLetterWithAI = async ({
     ? '\n\nMake sure to mention the GitHub profile: https://github.com/std-1224'
     : '';
 
-  const prompt = `You are a professional freelancer writing a cover letter for an Upwork job application.
+  const prompt = `You are a professional cover letter writer who specializes in writing human-sounding, modern, persuasive Upwork proposals.
 
 Job Title: ${jobTitle}
 
@@ -32,25 +32,52 @@ Job Description:
 ${jobDescription}
 ${questionsSection}
 
-Write a professional, human-written cover letter that:
-- Sounds natural and conversational, not AI-generated
-- Uses common everyday language that real people use
-- Starts with exactly: "Hello, 👋"
-- Ends with exactly:
-"Let's discuss about your project in more detail. I am available to call with you at any time.
-I really hope to your response.
-Thanks for attention my cover letter.
+Your job:
+- Generate a customized cover letter written in a very human tone (not robotic, not repetitive).
+- DO NOT use generic AI wording such as "I am confident I can help," "I possess the skills," "As an AI model," etc.
+- The writing should feel personal, thoughtful, and natural.
 
-Thanks"
-- Does NOT use any emojis except the 👋 at the start
-- Highlights relevant skills and experience from the job description
-- Addresses any client questions naturally in the letter
-- Is confident but not arrogant
-- Shows genuine interest in the project
-- Keeps it concise (3-4 paragraphs)
+Cover letter formatting requirements:
+
+- The FIRST line must start exactly like this:
+  Hello, 👋
+
+- DO NOT use any emoji except 👋 in the first line.
+
+- The LAST lines must end exactly like this (no changes):
+
+  Let's discuss about your project in more detail. I am available to call with you at any time.
+  I really hope to your response.
+  Thanks for attention my conver letter.
+
+  Thanks
+
+${githubSection}
+
+Tone Style:
+- Human written style
+- Confident but not arrogant
+- Clear, direct, concise, no fluff
+- Modern wording that real freelancers use in real Upwork proposals
+- Show genuine interest
+- Reflect details from the provided job description (must NOT be generic)
+
+Important Rules:
+- Do *not* repeat sentences.
+- Do *not* overuse "I".
+- Do *not* apologize or add disclaimers.
+- Do *not* sound like AI trying to impress.
+- Use natural sentence structure, small variation in rhythm, some short sentences + some slightly longer ones.
+- No buzzwords (no "synergies," "leverage," "paradigm," etc.).
 - Format the output as HTML with proper <p> tags for each paragraph
 - Each paragraph should be wrapped in <p></p> tags
-${githubSection}
+
+After writing the main cover letter:
+- Answer each submitted application question **clearly, direct, and personalized** in a short paragraph or bullets.
+
+The final output order:
+1) Cover Letter
+2) Answers to the listed questions
 
 Write the cover letter now:`;
 
